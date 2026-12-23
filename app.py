@@ -31,13 +31,18 @@ def home():
     <div class="card">
     <h2>به دنیای ریاست جمهوری خوش آمدی</h2>
     <p>مدیریت اقتصاد، ساخت مدرسه و بیمارستان، رضایت مردم و انتخابات.</p>
-    <a href="/about">درباره بازی</a>
+    <a href="/about">درباره بازی</a><br><br><a href="/download">دانلود بازی ARASH PRESIDENT (APK)</a>
     </div>
     </main>
     <footer>ARASH PRESIDENT | 2026</footer>
     </body>
     </html>
     """
+
+@app.route("/download")
+def download():
+    from flask import send_from_directory
+    return send_from_directory(app.root_path, "ARASH-PRESIDENT.apk", as_attachment=True)
 
 @app.route("/about")
 def about():
