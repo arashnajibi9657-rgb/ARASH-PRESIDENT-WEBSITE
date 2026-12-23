@@ -68,6 +68,11 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <p>بازی مدیریت کشور، اقتصاد و شهرسازی</p>
 <a class="download" href="/download">دانلود بازی APK</a>
 </div>
+<div class="card">
+<h3>ARASH RACING TURBO</h3>
+<p>بازی مسابقه‌ای اندروید با نام اختصاصی ARASH GAMES</p>
+<a class="download" href="/download-racing">دانلود ARASH RACING TURBO</a>
+</div>
 </div>
 </section>
 <footer>ARASH GAMES | 2026</footer>
@@ -78,6 +83,11 @@ footer{text-align:center;padding:30px;color:#8192aa}
 @app.route("/download")
 def download():
     return send_from_directory(app.root_path, "ARASH-PRESIDENT.apk", as_attachment=True)
+
+
+@app.route("/download-racing")
+def download_racing():
+    return send_from_directory(app.root_path, "ARASH-RACING-TURBO.apk", as_attachment=True)
 
 @app.route("/about")
 def about():
