@@ -43,6 +43,12 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <h2>بازی‌های ویندوز</h2>
 <div class="games">
 <div class="card">
+<h3>ARASH LIFE: ULTRA REALITY</h3>
+<p>شبیه‌ساز زندگی فوق‌واقع‌گرایانه در کشوری با چندین شهر بزرگ.</p>
+<p>گرافیک سینمایی | دوربین اول‌شخص و سوم‌شخص</p>
+<a class="download disabled">در حال ساخت</a>
+</div>
+<div class="card">
 <h3>ARASH CITY ONLINE</h3>
 <p>بازی جهان‌باز کامپیوتری</p>
 <a class="download disabled">به‌زودی</a>
