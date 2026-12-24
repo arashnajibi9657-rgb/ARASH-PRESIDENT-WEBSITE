@@ -79,6 +79,13 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <p>نسخه 1.0 | حجم 143 مگابایت</p>
 <a class="download" href="/download-open-world-200">دانلود ARASH OPEN WORLD 200</a>
 </div>
+<div class="card">
+<h3>ARASH CITY ULTRA</h3>
+<p>بازی جهان‌باز شهری و نقش‌آفرینی سه‌بعدی از ARASH GAMES</p>
+<p>نسخه آزمایشی 1.0 | اندروید ARM64 | حجم 27 مگابایت</p>
+<a class="download" href="/download-arash-city">دانلود ARASH CITY ULTRA</a>
+</div>
+
 </div>
 </section>
 <footer>ARASH GAMES | 2026</footer>
@@ -102,6 +109,14 @@ def download_open_world_200():
         code=302
     )
 
+
+
+@app.route("/download-arash-city")
+def download_arash_city():
+    return redirect(
+        "https://github.com/arashnajibi9657-rgb/ARASH-PRESIDENT-WEBSITE/releases/download/arash-city-ultra-v1.0.0/ARASH_CITY_ULTRA.apk",
+        code=302
+    )
 
 @app.route("/about")
 def about():
