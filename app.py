@@ -1,4 +1,4 @@
-from flask import Flask, send_from_directory
+from flask import Flask, send_from_directory, redirect
 
 app = Flask(__name__)
 
@@ -73,6 +73,12 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <p>بازی مسابقه‌ای اندروید با نام اختصاصی ARASH GAMES</p>
 <a class="download" href="/download-racing">دانلود ARASH RACING TURBO</a>
 </div>
+<div class="card">
+<h3>ARASH OPEN WORLD 200</h3>
+<p>بازی جهان‌باز سه‌بعدی برای اندروید از ARASH GAMES</p>
+<p>نسخه 1.0 | حجم 143 مگابایت</p>
+<a class="download" href="/download-open-world-200">دانلود ARASH OPEN WORLD 200</a>
+</div>
 </div>
 </section>
 <footer>ARASH GAMES | 2026</footer>
@@ -88,6 +94,14 @@ def download():
 @app.route("/download-racing")
 def download_racing():
     return send_from_directory(app.root_path, "ARASH-RACING-TURBO.apk", as_attachment=True)
+
+@app.route("/download-open-world-200")
+def download_open_world_200():
+    return redirect(
+        "https://github.com/arashnajibi9657-rgb/ARASH-PRESIDENT-WEBSITE/releases/download/v1.0-open-world-200/ARASH-OPEN-WORLD-200.apk",
+        code=302
+    )
+
 
 @app.route("/about")
 def about():
