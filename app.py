@@ -10,7 +10,7 @@ def home():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARASH GAMES</title>
+<title>MANIMARSH</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080e1b;color:white;font-family:Tahoma}
@@ -29,10 +29,23 @@ h2{color:#42d9ff;border-bottom:1px solid #263d5e;padding-bottom:15px}
 .disabled{background:#45546a;color:#cbd5e1;pointer-events:none}
 footer{text-align:center;padding:30px;color:#8192aa}
 </style>
+
+<style>
+.studio-credit {
+  color: #8da7ff;
+  font-size: 13px;
+  margin: 8px 0 14px;
+}
+.studio-credit strong {
+  color: #00d9ff;
+  letter-spacing: 1px;
+}
+</style>
+
 </head>
 <body>
 <header>
-<h1>ARASH GAMES</h1>
+<h1>MANIMARSH</h1>
 <p>مرکز رسمی بازی‌های ساخته‌شده توسط آرش</p>
 </header>
 <nav>
@@ -44,17 +57,20 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <div class="games">
 <div class="card">
 <h3>ARASH LIFE: ULTRA REALITY</h3>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
 <p>شبیه‌ساز زندگی فوق‌واقع‌گرایانه در کشوری با چندین شهر بزرگ.</p>
 <p>گرافیک سینمایی | دوربین اول‌شخص و سوم‌شخص</p>
 <a class="download disabled">در حال ساخت</a>
 </div>
 <div class="card">
 <h3>ARASH CITY ONLINE</h3>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
 <p>بازی جهان‌باز کامپیوتری</p>
 <a class="download disabled">به‌زودی</a>
 </div>
 <div class="card">
 <h3>TIRBAR</h3>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
 <p>بازی فوتبال و مبارزه</p>
 <a class="download disabled">به‌زودی</a>
 </div>
@@ -65,30 +81,34 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <div class="games">
 <div class="card">
 <h3>ARASH PRESIDENT</h3>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
 <p>بازی مدیریت کشور، اقتصاد و شهرسازی</p>
 <a class="download" href="/download">دانلود بازی APK</a>
 </div>
 <div class="card">
 <h3>ARASH RACING TURBO</h3>
-<p>بازی مسابقه‌ای اندروید با نام اختصاصی ARASH GAMES</p>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
+<p>بازی مسابقه‌ای اندروید با نام اختصاصی MANIMARSH</p>
 <a class="download" href="/download-racing">دانلود ARASH RACING TURBO</a>
 </div>
 <div class="card">
 <h3>ARASH OPEN WORLD 200</h3>
-<p>بازی جهان‌باز سه‌بعدی برای اندروید از ARASH GAMES</p>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
+<p>بازی جهان‌باز سه‌بعدی برای اندروید از MANIMARSH</p>
 <p>نسخه 1.0 | حجم 143 مگابایت</p>
 <a class="download" href="/download-open-world-200">دانلود ARASH OPEN WORLD 200</a>
 </div>
 <div class="card">
 <h3>ARASH CITY ULTRA</h3>
-<p>بازی جهان‌باز شهری و نقش‌آفرینی سه‌بعدی از ARASH GAMES</p>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
+<p>بازی جهان‌باز شهری و نقش‌آفرینی سه‌بعدی از MANIMARSH</p>
 <p>نسخه آزمایشی 1.0 | اندروید ARM64 | حجم 27 مگابایت</p>
 <a class="download" href="/download-arash-city">دانلود ARASH CITY ULTRA</a>
 </div>
 
 </div>
 </section>
-<footer>ARASH GAMES | 2026</footer>
+<footer>MANIMARSH | 2026ساخته شده توسط MANIMARSH | MANIMARSH GAME STUDIO</footer>
 </body>
 </html>
 """
@@ -120,7 +140,7 @@ def download_arash_city():
 
 @app.route("/about")
 def about():
-    return "<h1>ARASH GAMES</h1><a href='/'>صفحه اصلی</a>"
+    return "<h1>MANIMARSH</h1><a href='/'>صفحه اصلی</a>"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
