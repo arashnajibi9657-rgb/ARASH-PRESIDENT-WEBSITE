@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#00e5ff"/>
+  <stop offset=".5" stop-color="#536dfe"/>
+  <stop offset="1" stop-color="#d946ef"/>
+ </linearGradient>
+</defs>
+<rect width="900" height="420" rx="38" fill="#080d20"/>
+<circle cx="205" cy="205" r="155" fill="none" stroke="url(#g)" stroke-width="8"/>
+<path d="M95 300 L135 125 L205 225 L275 125 L315 300 L260 300 L245 220 L205 285 L165 220 L150 300Z" fill="url(#g)"/>
+<path d="M125 105 L155 55 L205 95 L255 55 L285 105 L270 130 L140 130Z" fill="url(#g)"/>
+<text x="365" y="205" font-family="Arial,sans-serif" font-size="82" font-weight="bold" fill="url(#g)">MANIMARSH</text>
+<text x="372" y="260" font-family="Arial,sans-serif" font-size="25" letter-spacing="5" fill="#ffffff">GAME STUDIO</text>
+<text x="372" y="315" font-family="Arial,sans-serif" font-size="22" fill="#9ba9d5">IMAGINE MORE. PLAY BEYOND.</text>
+</svg>
