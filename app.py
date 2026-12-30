@@ -210,6 +210,13 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <p>نسخه آزمایشی 1.0 | اندروید ARM64 | حجم 27 مگابایت</p>
 <a class="download" href="/download-arash-city">دانلود ARASH CITY ULTRA</a>
 </div>
+<div class="card">
+<h3>MANIMARSH MESSENGER</h3>
+<p class="studio-credit">ساخته شده توسط <strong>MANIMARSH</strong></p>
+<p>پیام‌رسان اختصاصی MANIMARSH با قابلیت گفتگو و تماس صوتی</p>
+<p>نسخه 1.0.0 | اندروید | حجم 177.6 مگابایت</p>
+<a class="download" href="/download-manimarsh-messenger">دانلود MANIMARSH MESSENGER</a>
+</div>
 
 </div>
 </section>
@@ -242,6 +249,14 @@ def download_arash_city():
         "https://github.com/arashnajibi9657-rgb/ARASH-PRESIDENT-WEBSITE/releases/download/arash-city-ultra-v1.0.0/ARASH_CITY_ULTRA.apk",
         code=302
     )
+
+@app.route("/download-manimarsh-messenger")
+def download_manimarsh_messenger():
+    return redirect(
+        "https://github.com/arashnajibi9657-rgb/ARASH-PRESIDENT-WEBSITE/releases/download/manimarsh-messenger-v1.0.0/MANIMARSH-MESSENGER.apk",
+        code=302
+    )
+
 
 @app.route("/about")
 def about():
@@ -357,6 +372,7 @@ install_tracking("download", "download", "ARASH PRESIDENT")
 install_tracking("download_racing", "download", "ARASH RACING TURBO")
 install_tracking("download_open_world_200", "download", "ARASH OPEN WORLD 200")
 install_tracking("download_arash_city", "download", "ARASH CITY ULTRA")
+install_tracking("download_manimarsh_messenger", "download", "MANIMARSH MESSENGER")
 
 # Add a public statistics panel to the homepage.
 _original_home = app.view_functions["home"]
