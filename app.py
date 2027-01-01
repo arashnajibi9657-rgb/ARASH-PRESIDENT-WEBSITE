@@ -154,6 +154,8 @@ footer{text-align:center;padding:30px;color:#8192aa}
 <p>مرکز رسمی بازی‌های ساخته‌شده توسط آرش</p>
 </header>
 <nav>
+<a href="/register">ثبت‌نام</a>
+<a href="/login">ورود</a>
 <a href="#windows">بازی‌های ویندوز</a>
 <a href="#mobile">بازی‌های موبایل</a>
 </nav>
@@ -412,3 +414,258 @@ app.view_functions["home"] = home_with_public_stats
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
+
+
+# ===== MANIMARSH USER AUTHENTICATION =====
+
+import os
+import re
+import secrets
+import hmac
+import psycopg
+
+from flask import (
+    render_template_string, session, url_for
+)
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = True
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+
+def user_db():
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not configured")
+
+    return psycopg.connect(
+        DATABASE_URL,
+        sslmode=os.environ.get("PGSSLMODE", "require"),
+        connect_timeout=10
+    )
+
+def ensure_users_table(db):
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id BIGSERIAL PRIMARY KEY,
+            username VARCHAR(30) NOT NULL,
+            email VARCHAR(254) NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    """)
+    db.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower_idx
+        ON users (LOWER(username))
+    """)
+    db.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx
+        ON users (LOWER(email))
+    """)
+
+def csrf_value():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+def valid_csrf():
+    supplied = request.form.get("csrf_token", "")
+    expected = session.get("csrf_token", "")
+    return bool(expected) and hmac.compare_digest(supplied, expected)
+
+AUTH_STYLE = """
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1b;color:white;font-family:Tahoma}
+.auth{max-width:440px;margin:65px auto;padding:30px;background:#14223a;
+border:1px solid #263d5e;border-radius:18px}
+h1{color:#42d9ff;text-align:center}
+input{width:100%;padding:14px;margin:10px 0;border:1px solid #38516f;
+border-radius:9px;background:#080e1b;color:white;font-size:15px}
+button{width:100%;padding:14px;margin-top:15px;border:0;border-radius:9px;
+background:#12b9e8;color:#071321;font-weight:bold;font-size:16px;cursor:pointer}
+a{color:#42d9ff}
+p{line-height:2}
+.error{color:#ff8b8b}
+</style>
+"""
+
+def auth_page(title, body):
+    return render_template_string("""
+    <!DOCTYPE html>
+    <html lang="fa" dir="rtl">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | MANIMARSH</title>
+    """ + AUTH_STYLE + """
+    </head>
+    <body>
+    <main class="auth">
+    <h1>MANIMARSH</h1>
+    """ + body + """
+    <p><a href="/">بازگشت به سایت</a></p>
+    </main>
+    </body>
+    </html>
+    """, title=title)
+
+REGISTER_HTML = """
+<h2>ساخت حساب کاربری</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<input name="username" placeholder="نام کاربری" minlength="3"
+maxlength="30" required autocomplete="username">
+<input name="email" type="email" placeholder="ایمیل" maxlength="254"
+required autocomplete="email">
+<input name="password" type="password" placeholder="رمز عبور"
+minlength="10" required autocomplete="new-password">
+<input name="confirm" type="password" placeholder="تکرار رمز عبور"
+minlength="10" required autocomplete="new-password">
+<button type="submit">ثبت‌نام</button>
+</form>
+<p>حساب داری؟ <a href="/login">ورود به حساب</a></p>
+"""
+
+LOGIN_HTML = """
+<h2>ورود به حساب</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<input name="identity" placeholder="نام کاربری یا ایمیل" required
+autocomplete="username">
+<input name="password" type="password" placeholder="رمز عبور"
+required autocomplete="current-password">
+<button type="submit">ورود</button>
+</form>
+<p>حساب نداری؟ <a href="/register">ثبت‌نام کن</a></p>
+"""
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    error = None
+
+    if request.method == "POST":
+        if not valid_csrf():
+            return "درخواست نامعتبر است. صفحه را دوباره باز کن.", 400
+
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm", "")
+
+        if not re.fullmatch(r"[A-Za-z0-9_]{3,30}", username):
+            error = "نام کاربری باید ۳ تا ۳۰ کاراکتر انگلیسی، عدد یا _ باشد."
+        elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            error = "ایمیل معتبر وارد کن."
+        elif len(password) < 10:
+            error = "رمز عبور باید حداقل ۱۰ کاراکتر باشد."
+        elif password != confirm:
+            error = "تکرار رمز عبور مطابقت ندارد."
+        else:
+            try:
+                password_hash = generate_password_hash(password)
+
+                with user_db() as db:
+                    ensure_users_table(db)
+                    db.execute(
+                        """INSERT INTO users
+                        (username, email, password_hash)
+                        VALUES (%s, %s, %s)""",
+                        (username, email, password_hash)
+                    )
+
+                session.clear()
+                return redirect(url_for("login"))
+
+            except psycopg.errors.UniqueViolation:
+                error = "این نام کاربری یا ایمیل قبلاً ثبت شده است."
+            except Exception:
+                app.logger.exception("Registration failed")
+                error = "ثبت‌نام موقتاً امکان‌پذیر نیست."
+
+    return auth_page(
+        "ثبت‌نام",
+        render_template_string(
+            REGISTER_HTML, error=error, csrf=csrf_value()
+        )
+    )
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+
+    if request.method == "POST":
+        if not valid_csrf():
+            return "درخواست نامعتبر است. صفحه را دوباره باز کن.", 400
+
+        identity = request.form.get("identity", "").strip()
+        password = request.form.get("password", "")
+
+        try:
+            with user_db() as db:
+                ensure_users_table(db)
+                user = db.execute(
+                    """SELECT id, username, password_hash FROM users
+                    WHERE LOWER(username)=LOWER(%s)
+                    OR LOWER(email)=LOWER(%s) LIMIT 1""",
+                    (identity, identity)
+                ).fetchone()
+
+            if user and check_password_hash(user[2], password):
+                session.clear()
+                session["user_id"] = user[0]
+                session["username"] = user[1]
+                return redirect(url_for("profile"))
+
+            error = "نام کاربری، ایمیل یا رمز عبور اشتباه است."
+
+        except Exception:
+            app.logger.exception("Login failed")
+            error = "ورود موقتاً امکان‌پذیر نیست."
+
+    return auth_page(
+        "ورود",
+        render_template_string(
+            LOGIN_HTML, error=error, csrf=csrf_value()
+        )
+    )
+
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    try:
+        with user_db() as db:
+            ensure_users_table(db)
+            user = db.execute(
+                """SELECT username, email, created_at
+                FROM users WHERE id=%s""",
+                (session["user_id"],)
+            ).fetchone()
+
+        if not user:
+            session.clear()
+            return redirect(url_for("login"))
+
+        return auth_page("پروفایل", f"""
+        <h2>حساب کاربری من</h2>
+        <p>نام کاربری: {user[0]}</p>
+        <p>ایمیل: {user[1]}</p>
+        <p>تاریخ عضویت: {user[2]}</p>
+        <a href="/logout">خروج از حساب</a>
+        """)
+
+    except Exception:
+        app.logger.exception("Profile failed")
+        return "خطا در دریافت اطلاعات حساب.", 503
+
+@app.route("/logout", methods=["GET", "POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
