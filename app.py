@@ -669,3 +669,22 @@ def logout():
     session.clear()
     return redirect(url_for("home"))
 
+
+# ===== TEMPORARY DATABASE DIAGNOSTIC =====
+@app.route("/_internal/db-check", methods=["POST"])
+def temporary_db_check():
+    supplied = request.headers.get("X-Diagnostic-Key", "")
+    expected = os.environ.get("SECRET_KEY", "")
+
+    if not expected or not hmac.compare_digest(supplied, expected):
+        return "Not found", 404
+
+    try:
+        with user_db() as db:
+            ensure_users_table(db)
+            db.execute("SELECT 1")
+        return "POSTGRESQL CONNECTED\nUSERS TABLE READY", 200
+
+    except Exception as exc:
+        app.logger.exception("Temporary database diagnostic failed")
+        return "DATABASE FAILED: " + type(exc).__name__, 500
