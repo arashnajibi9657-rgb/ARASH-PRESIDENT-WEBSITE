@@ -676,8 +676,11 @@ def temporary_db_check():
     supplied = request.headers.get("X-Diagnostic-Key", "")
     expected = os.environ.get("DIAGNOSTIC_KEY", "")
 
-    if not expected or not hmac.compare_digest(supplied, expected):
-        return "Not found", 404
+    if not expected:
+        return "DIAGNOSTIC_KEY MISSING ON SERVER", 503
+
+    if not hmac.compare_digest(supplied, expected):
+        return "DIAGNOSTIC_KEY MISMATCH", 403
 
     try:
         with user_db() as db:
