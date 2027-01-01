@@ -674,7 +674,7 @@ def logout():
 @app.route("/_internal/db-check", methods=["POST"])
 def temporary_db_check():
     supplied = request.headers.get("X-Diagnostic-Key", "")
-    expected = os.environ.get("SECRET_KEY", "")
+    expected = os.environ.get("DIAGNOSTIC_KEY", "")
 
     if not expected or not hmac.compare_digest(supplied, expected):
         return "Not found", 404
